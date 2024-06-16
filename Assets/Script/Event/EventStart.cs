@@ -15,8 +15,8 @@ public class EventStart : MonoBehaviour
         enemy = GameObject.FindGameObjectsWithTag("Enemy");
         dialog = GetComponent<Dialog>();
         GameObject.Find("Player").GetComponent<PlayerMove>().enabled = false;
-        GameObject.Find("AimPoint").GetComponent<PrefabBullet>().enabled = false;
-        GameObject.Find("AimPoint").GetComponent<PrefabSkill>().enabled = false;
+        GameObject.Find("AimPos").GetComponent<PrefabBullet>().enabled = false;
+        GameObject.Find("AimPos").GetComponent<PrefabSkill>().enabled = false;
         audioTheme = GameObject.Find("BackGroundMusic");
     }
     void Start()
@@ -29,7 +29,7 @@ public class EventStart : MonoBehaviour
     public void Play()
     {
         Destroy(GameObject.Find("Menu"));
-        Instantiate(Resources.Load<GameObject>("Prefab/UI/Dialog/DialogBox")).transform.SetParent(GameObject.Find("UI").transform, false);
+        Instantiate(Resources.Load<GameObject>("UI/Dialog/DialogBox")).transform.SetParent(GameObject.Find("UI").transform, false);
         statePlay = true;
     }
     void Update()
@@ -51,8 +51,8 @@ public class EventStart : MonoBehaviour
     void FirstEnvent()
     {
         GameObject.Find("Player").GetComponent<PlayerMove>().enabled = true;
-        GameObject.Find("AimPoint").GetComponent<PrefabBullet>().enabled = true;
-        GameObject.Find("AimPoint").GetComponent<PrefabSkill>().enabled = true;
+        GameObject.Find("AimPos").GetComponent<PrefabBullet>().enabled = true;
+        GameObject.Find("AimPos").GetComponent<PrefabSkill>().enabled = true;
         stateCam = true;
         EventEnemy(false);
     }

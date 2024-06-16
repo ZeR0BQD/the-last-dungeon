@@ -10,7 +10,7 @@ public class Luminous : MonoBehaviour
     void Awake()
     {
         playerPos = GameObject.Find("Player");
-        aimPos = GameObject.Find("AimPoint");
+        aimPos = GameObject.Find("AimPos");
         cdSpell =  GameObject.Find("LuminousCD").GetComponentInChildren<cdSpell>();
     }
     // Start is called before the first frame update

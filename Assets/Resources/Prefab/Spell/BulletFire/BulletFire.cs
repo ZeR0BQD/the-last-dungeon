@@ -12,7 +12,7 @@ public class BulletFire : MonoBehaviour
     void Start()
     {
         playerPos = GameObject.Find("Player");
-        aimPos = GameObject.Find("AimPoint");
+        aimPos = GameObject.Find("AimPos");
         direction = aimPos.transform.position - playerPos.transform.position;
 
         // Di chuyển viên đạn

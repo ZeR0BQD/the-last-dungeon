@@ -7,10 +7,14 @@ namespace Cainos.PixelArtTopDown_Basic
     //let camera follow target
     public class CameraFollow : MonoBehaviour
     {
-        public Transform target;
+        Transform target;
         public float lerpSpeed = 1.0f;
         private Vector3 offset;
         private Vector3 targetPos;
+        private void Awake()
+        {
+            target = GameObject.Find("Player").GetComponent<Transform>();
+        }
         private void Start()
         {
             if (target == null) return;
