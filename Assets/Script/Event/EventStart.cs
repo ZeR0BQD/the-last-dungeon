@@ -7,7 +7,7 @@ public class EventStart : MonoBehaviour
 {
     Dialog dialog;
     GameObject[] enemy;
-    GameObject audioTheme;
+    GameObject audioTheme, timer, timeForTimer;
     float cameraSize;
     bool stateCam, statePlay =false;
     void Awake()
@@ -17,12 +17,16 @@ public class EventStart : MonoBehaviour
         GameObject.Find("Player").GetComponent<PlayerMove>().enabled = false;
         GameObject.Find("AimPos").GetComponent<PrefabBullet>().enabled = false;
         GameObject.Find("AimPos").GetComponent<PrefabSkill>().enabled = false;
+        timer =  GameObject.Find("Timer");
+        timeForTimer = GameObject.FindAnyObjectByType<TimeForTimer>().gameObject;
         audioTheme = GameObject.Find("BackGroundMusic");
     }
     void Start()
     {
         Camera.main.orthographicSize = 3.8f;
         cameraSize = Camera.main.orthographicSize;
+        timer.SetActive(false);
+        timeForTimer.SetActive(false);
         audioTheme.SetActive(false);
         EventEnemy(true);
     }
@@ -53,6 +57,8 @@ public class EventStart : MonoBehaviour
         GameObject.Find("Player").GetComponent<PlayerMove>().enabled = true;
         GameObject.Find("AimPos").GetComponent<PrefabBullet>().enabled = true;
         GameObject.Find("AimPos").GetComponent<PrefabSkill>().enabled = true;
+        timer.SetActive(true);
+        timeForTimer.SetActive(true);
         stateCam = true;
         EventEnemy(false);
     }

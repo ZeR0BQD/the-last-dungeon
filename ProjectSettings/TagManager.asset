@@ -8,6 +8,7 @@ TagManager:
   - SpellCD
   - Enemy
   - Music
+  - Timer
   layers:
   - Default
   - TransparentFX
