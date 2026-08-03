@@ -1,27 +1,30 @@
-﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Cainos.PixelArtTopDown_Basic
 {
-    //let camera follow target
     public class CameraFollow : MonoBehaviour
     {
-        Transform target;
+        private Transform target;
         public float lerpSpeed = 1.0f;
         private Vector3 offset;
         private Vector3 targetPos;
+
         private void Awake()
         {
-            target = GameObject.Find("Player").GetComponent<Transform>();
+            GameObject playerObj = GameObject.Find("Player");
+            if (playerObj != null)
+            {
+                target = playerObj.transform;
+            }
         }
+
         private void Start()
         {
             if (target == null) return;
-            transform.position = new Vector3(target.transform.position.x, target.transform.position.y, target.transform.position.z - 10);
-
+            transform.position = new Vector3(target.position.x, target.position.y, target.position.z - 10f);
             offset = transform.position - target.position;
         }
+
         private void Update()
         {
             if (target == null) return;

@@ -158,7 +158,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4da18608375290945b40a0d3ce10329d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  force: 5
+  force: 8
+  maxLifeTime: 3
 --- !u!114 &7939111742496538285
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -168,10 +169,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 2246553945255425883}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b71aed95da5ddda41aea35868965d382, type: 3}
+  m_Script: {fileID: 11500000, guid: 36af86f82eec84949a1332d057c079b4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   damage: 15
+  sourceFaction: 0
 --- !u!50 &-4062941211893126387
 Rigidbody2D:
   serializedVersion: 4

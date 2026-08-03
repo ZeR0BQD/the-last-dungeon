@@ -1,57 +1,91 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class AnimGoblin : MonoBehaviour
 {
-    EnemyController enemyController;
-    Animator animator;
-    CheckMove checkMove;
-    AttackRange attackRange;
-    TakeDmgEffect takeDmgEffect;
-    private float currentHeal;
-    void Awake()
+    private TakeDamage takeDamage;
+    private Animator animator;
+    private CheckMove checkMove;
+    private AttackRange attackRange;
+    [SerializeField] private TakeDmgEffect takeDmgEffect = new TakeDmgEffect();
+
+    private static readonly int MoveHash = Animator.StringToHash("Move");
+    private static readonly int DealHash = Animator.StringToHash("Deal");
+    private static readonly int HitHash = Animator.StringToHash("Hit");
+    private static readonly int IdleHash = Animator.StringToHash("Idle");
+
+    private void Awake()
     {
-        enemyController = GetComponent<EnemyController>();
+        takeDamage = GetComponent<TakeDamage>();
         animator = GetComponent<Animator>();
         checkMove = GetComponent<CheckMove>();
-        takeDmgEffect = GetComponent<TakeDmgEffect>();
         attackRange = GetComponentInChildren<AttackRange>();
-    }
-    void Start()
-    {
-        currentHeal = enemyController.health;
+
+        SpriteRenderer sprite = GetComponent<SpriteRenderer>();
+        if (takeDmgEffect != null)
+        {
+            takeDmgEffect.Initialize(this, sprite);
+        }
     }
 
-    // Update is called once per frame
-    void Update()
+    private void OnEnable()
     {
-        //Animation Deal
-        if (enemyController.health <= 0f)
+        if (takeDamage != null)
         {
-            animator.Play("Deal");
+            takeDamage.OnDamageTaken += HandleDamageTaken;
+            takeDamage.OnDied += HandleDied;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (takeDamage != null)
+        {
+            takeDamage.OnDamageTaken -= HandleDamageTaken;
+            takeDamage.OnDied -= HandleDied;
         }
 
-        //Animation Move
-        animator.SetBool("Move", checkMove.isMove);
-
-        //Hiệu ứng nhận Damage
-        if (currentHeal > enemyController.health && currentHeal > 0f)
+        if (takeDmgEffect != null)
         {
-            takeDmgEffect.Using();
-            currentHeal = enemyController.health;
+            takeDmgEffect.ResetColor();
+        }
+    }
+
+    private void Update()
+    {
+        if (takeDamage != null && !takeDamage.IsAlive) return;
+
+        if (checkMove != null && animator != null)
+        {
+            animator.SetBool(MoveHash, checkMove.isMove);
         }
 
-        //Animation tấn công
-        if (attackRange.isAttack && currentHeal > 0f)
+        if (attackRange != null && attackRange.isAttack && animator != null)
         {
-            animator.Play("Hit");
+            animator.Play(HitHash);
+        }
+    }
+
+    private void HandleDamageTaken(float damageAmount)
+    {
+        if (takeDmgEffect != null)
+        {
+            takeDmgEffect.PlayEffect();
+        }
+    }
+
+    private void HandleDied()
+    {
+        if (animator != null)
+        {
+            animator.Play(DealHash);
         }
     }
 
     public void AttackAnimationEnd()
     {
-        // Chuyển về animation mặc định
-        animator.Play("Idle");
+        if (animator != null)
+        {
+            animator.Play(IdleHash);
+        }
     }
 }

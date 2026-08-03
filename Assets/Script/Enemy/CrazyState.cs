@@ -1,39 +1,45 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class crazyState : MonoBehaviour
 {
-    // Start is called before the first frame update
-    CircleCollider2D circleCollider2D;
-    float crazyRange;
-    float timer = 0f;
+    private CircleCollider2D circleCollider2D;
+    private float crazyRange;
+    private float defaultRange;
+    private float timer = 0f;
 
-    void Start()
+    private void Awake()
     {
         circleCollider2D = GetComponent<CircleCollider2D>();
-        crazyRange = circleCollider2D.radius * 3;
+        if (circleCollider2D != null)
+        {
+            defaultRange = circleCollider2D.radius;
+            crazyRange = defaultRange * 3f;
+        }
     }
 
-    void Update()
+    private void Update()
     {
+        if (circleCollider2D == null) return;
+
         if (timer > 0f)
         {
             timer -= Time.deltaTime;
         }
         else
         {
-            circleCollider2D.radius = crazyRange / 3;
+            circleCollider2D.radius = defaultRange;
         }
     }
 
-    // Update is called once per frame
-    void OnCollisionEnter2D(Collision2D collision2D)
+    private void OnCollisionEnter2D(Collision2D collision2D)
     {
-        if (collision2D.gameObject.tag == "AttackFromPlayer")
+        if (collision2D.gameObject.CompareTag("AttackFromPlayer"))
         {
             timer = 5f;
-            circleCollider2D.radius = crazyRange;
+            if (circleCollider2D != null)
+            {
+                circleCollider2D.radius = crazyRange;
+            }
         }
     }
 }

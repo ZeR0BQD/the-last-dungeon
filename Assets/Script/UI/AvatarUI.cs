@@ -1,35 +1,57 @@
-using System.Collections;
-using System.Collections.Generic;
-using Microsoft.Unity.VisualStudio.Editor;
-using Unity.VisualScripting;
 using UnityEngine;
-using Image = UnityEngine.UI.Image;
+using UnityEngine.UI;
 
 public class AvatarUI : MonoBehaviour
 {
-    Image imageAvatar;
-    PlayerHeal playerHeal;
-    Sprite[] spriteArray;
-    void Start()
+    private PlayerHeal playerHeal;
+    private Image imageAvatar;
+    private Sprite[] spriteArray;
+
+    private void Awake()
     {
+        imageAvatar = GetComponent<Image>();
         spriteArray = Resources.LoadAll<Sprite>("UI/Hub/LambHeadHurt");
-        playerHeal = GameObject.Find("Player").GetComponent<PlayerHeal>();
+
+        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+        if (playerObj != null)
+        {
+            playerHeal = playerObj.GetComponent<PlayerHeal>();
+        }
     }
 
-    void Update()
+    private void OnEnable()
     {
-        if (playerHeal.currentHeal >= 75f)
+        if (playerHeal != null)
         {
-            gameObject.GetComponent<Image>().sprite = spriteArray[0];
+            playerHeal.OnHealthChanged += HandleHealthChanged;
         }
-        else if (playerHeal.currentHeal >= 40f)
+    }
+
+    private void OnDisable()
+    {
+        if (playerHeal != null)
         {
-            gameObject.GetComponent<Image>().sprite = spriteArray[1];
+            playerHeal.OnHealthChanged -= HandleHealthChanged;
+        }
+    }
+
+    private void HandleHealthChanged(float currentHealth, float maxHealth)
+    {
+        if (imageAvatar == null || spriteArray == null || spriteArray.Length < 3) return;
+
+        float healthPercent = maxHealth > 0f ? (currentHealth / maxHealth) * 100f : currentHealth;
+
+        if (healthPercent >= 75f)
+        {
+            imageAvatar.sprite = spriteArray[0];
+        }
+        else if (healthPercent >= 40f)
+        {
+            imageAvatar.sprite = spriteArray[1];
         }
         else
         {
-            gameObject.GetComponent<Image>().sprite = spriteArray[2];
+            imageAvatar.sprite = spriteArray[2];
         }
     }
-
 }

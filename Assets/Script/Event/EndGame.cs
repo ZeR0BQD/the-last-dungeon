@@ -1,19 +1,29 @@
-using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
 public class EndGame : MonoBehaviour
 {
-    void Start()
+    private void Start()
     {
-        if(GameObject.Find("Player").GetComponent<PlayerHeal>().currentHeal > 0)
+        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+        PlayerHeal playerHeal = playerObj != null ? playerObj.GetComponent<PlayerHeal>() : null;
+
+        bool isVictorious = playerHeal != null && playerHeal.IsAlive;
+
+        GameObject fillRed = GameObject.Find("FillRed");
+        GameObject resultObj = GameObject.Find("Result");
+        TextMeshProUGUI resultText = resultObj != null ? resultObj.GetComponent<TextMeshProUGUI>() : null;
+
+        if (isVictorious)
         {
-            GameObject.Find("FillRed").SetActive(false);
-            GameObject.Find("Result").GetComponent<TextMeshProUGUI>().text = "Chiến thắng";
-        }else{
-            GameObject.Find("Result").GetComponent<TextMeshProUGUI>().text = "Thất bại";
+            if (fillRed != null) fillRed.SetActive(false);
+            if (resultText != null) resultText.text = "Chiến thắng";
         }
+        else
+        {
+            if (resultText != null) resultText.text = "Thất bại";
+        }
+
         Time.timeScale = 0f;
     }
 }

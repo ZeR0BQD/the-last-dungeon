@@ -1,35 +1,28 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class cdSpell : MonoBehaviour
 {
-    Slider slider;
+    private Slider slider;
     public float maxCD;
     public bool checkCD;
 
-    void Awake()
+    private void Awake()
     {
         slider = GetComponent<Slider>();
     }
-    void Update()
+
+    private void Update()
     {
-        if (maxCD > 0)
+        if (maxCD > 0f)
         {
             slider.value = maxCD;
             maxCD -= Time.deltaTime;
         }
 
-        if (maxCD > 0)
-        {
-            checkCD = false;
-        }
-        else
-        {
-            checkCD = true;
-        }
+        checkCD = maxCD <= 0f;
     }
+
     public void setMaxCD(float maxCD)
     {
         slider.maxValue = maxCD;

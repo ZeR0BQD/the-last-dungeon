@@ -1,34 +1,46 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerMove : MonoBehaviour
 {
-    GameObject aimPos;
-    Rigidbody2D rb;
-    Animator animator;
-    Vector2 movement;
+    private Rigidbody2D rb;
+    private Animator animator;
+    private IPlayerInput playerInput;
+    private Vector2 movement;
+
     public float speed;
-    // Start is called before the first frame update
-    void Awake()
+
+    private static readonly int HorizontalHash = Animator.StringToHash("Horizontal");
+    private static readonly int VerticalHash = Animator.StringToHash("Vertical");
+    private static readonly int SpeedHash = Animator.StringToHash("Speed");
+
+    private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
-        aimPos  = GameObject.Find("AimPos");
+        playerInput = GetComponent<IPlayerInput>();
+        if (playerInput == null)
+        {
+            playerInput = GetComponentInParent<IPlayerInput>();
+        }
     }
 
-    // Update is called once per frame
-    void Update()
+    private void Update()
     {
-        movement.x = Input.GetAxisRaw("Horizontal");
-        movement.y = Input.GetAxisRaw("Vertical");
+        if (playerInput != null)
+        {
+            movement = playerInput.Movement;
+        }
 
-        animator.SetFloat("Horizontal", movement.x);
-        animator.SetFloat("Vertical", movement.y);
-        animator.SetFloat("Speed", movement.sqrMagnitude);
+        if (animator != null)
+        {
+            animator.SetFloat(HorizontalHash, movement.x);
+            animator.SetFloat(VerticalHash, movement.y);
+            animator.SetFloat(SpeedHash, movement.sqrMagnitude);
+        }
     }
-    void FixedUpdate()
+
+    private void FixedUpdate()
     {
-        rb.MovePosition(rb.position + movement * speed * Time.deltaTime);
+        rb.MovePosition(rb.position + movement.normalized * speed * Time.fixedDeltaTime);
     }
 }

@@ -1,32 +1,71 @@
-using System.Collections;
-using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class EventManager : MonoBehaviour
 {
-    GameObject player;
-    bool check = true, checkScene;
+    private PlayerHeal playerHeal;
+
+    private bool isGameOver = false;
+    private bool isLastScene;
+
+    private void Awake()
+    {
+        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+        if (playerObj != null) playerHeal = playerObj.GetComponent<PlayerHeal>();
+    }
+
+    private void OnEnable()
+    {
+        if (playerHeal != null)
+        {
+            playerHeal.OnDied += TriggerGameOver;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (playerHeal != null)
+        {
+            playerHeal.OnDied -= TriggerGameOver;
+        }
+    }
+
     private void Start()
     {
-        player = GameObject.Find("Player");
-        checkScene = CheckCountScene();
+        isLastScene = CheckCountScene();
     }
+
     private void Update()
     {
-        if (player.GetComponent<PlayerHeal>().currentHeal <= 0 && check || checkScene && GameObject.FindGameObjectWithTag("Enemy") == null && check)
+        if (!isGameOver && isLastScene && GameObject.FindGameObjectWithTag("Enemy") == null)
         {
-            Instantiate(Resources.Load<GameObject>("Prefab/Event/EndGame")).transform.SetParent(GameObject.Find("UI").transform, false);
-            check = false;
+            TriggerGameOver();
         }
 
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (GameObject.Find("PauseGame(Clone)") == null)
             {
-                Instantiate(Resources.Load<GameObject>("Prefab/Event/PauseGame")).transform.SetParent(GameObject.Find("UI").transform, false);
+                GameObject uiObj = GameObject.Find("UI");
+                GameObject pausePrefab = Resources.Load<GameObject>("Prefab/Event/PauseGame");
+                if (pausePrefab != null && uiObj != null)
+                {
+                    Instantiate(pausePrefab).transform.SetParent(uiObj.transform, false);
+                }
             }
+        }
+    }
+
+    private void TriggerGameOver()
+    {
+        if (isGameOver) return;
+        isGameOver = true;
+
+        GameObject uiObj = GameObject.Find("UI");
+        GameObject endGamePrefab = Resources.Load<GameObject>("Prefab/Event/EndGame");
+        if (endGamePrefab != null && uiObj != null)
+        {
+            Instantiate(endGamePrefab).transform.SetParent(uiObj.transform, false);
         }
     }
 
@@ -57,6 +96,10 @@ public class EventManager : MonoBehaviour
     public void UnPause()
     {
         Time.timeScale = 1f;
-        Destroy(GameObject.Find("PauseGame(Clone)"));
+        GameObject pauseClone = GameObject.Find("PauseGame(Clone)");
+        if (pauseClone != null)
+        {
+            Destroy(pauseClone);
+        }
     }
 }

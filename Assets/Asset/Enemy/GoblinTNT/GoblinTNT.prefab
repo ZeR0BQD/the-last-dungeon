@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 6667884360330758393}
   - component: {fileID: 659942363077055806}
   - component: {fileID: 4595465760853650115}
-  m_Layer: 0
+  m_Layer: 25
   m_Name: AttackRange
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -45,8 +45,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1735668c3668ee84ea373f9e1ab36cb5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  isAttack: 0
   damage: 18
+  isAttack: 0
 --- !u!58 &4595465760853650115
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -98,14 +98,13 @@ GameObject:
   - component: {fileID: 7818779543265027135}
   - component: {fileID: 7342138742776637011}
   - component: {fileID: 2712100951639580453}
-  - component: {fileID: 8682608643565294829}
   - component: {fileID: 3235272490495417726}
   - component: {fileID: 6158345015650186518}
   - component: {fileID: 6178671084809294393}
   - component: {fileID: 8731732901515762233}
   - component: {fileID: 73800108764590605}
   - component: {fileID: 392820513504263688}
-  m_Layer: 0
+  m_Layer: 25
   m_Name: GoblinTNT
   m_TagString: Enemy
   m_Icon: {fileID: 0}
@@ -307,19 +306,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ceb76d1fa3c827c48b76b6f008777edc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  health: 0
---- !u!114 &8682608643565294829
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4734397207858649586}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 870fdb4dc6316634581c33347bf92894, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  health:
+    maxValue: 100
+    regenPerSecond: 0
 --- !u!114 &3235272490495417726
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -357,6 +346,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e0c137784cd6ec40badc2b77ce327a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  takeDmgEffect:
+    flashColor: {r: 1, g: 0, b: 0, a: 1}
+    flashCount: 3
+    flashInterval: 0.1
 --- !u!114 &8731732901515762233
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -369,7 +362,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 95f657143de858d4d8b92936f384ff8e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  health: 35
 --- !u!114 &73800108764590605
 MonoBehaviour:
   m_ObjectHideFlags: 0

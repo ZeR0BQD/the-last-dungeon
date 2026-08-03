@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94b0958a46918b342a534798af0a7114, type: 3}
+  m_Name: BloomOfLife
+  m_EditorClassIdentifier: 
+  skillName: BloomOfLife
+  inputKey: 114
+  skillPrefab: {fileID: 7584634849494294765, guid: e7009461682ea024283e276b5db0d34d,
+    type: 3}
+  manaCost: 50
+  cooldown: 10
+  damage: 0
+  healAmount: 100
+  skillType: 1
+  projectileOffset: 0
+  cooldownUIName: BloomOfLifeCD

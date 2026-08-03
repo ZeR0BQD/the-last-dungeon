@@ -1,34 +1,46 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
-    TakeDmgEffect takeDmgEffect;
-    PlayerHeal playerHeal;
-    float currentHeal;
-    void Awake()
+    private PlayerHeal playerHeal;
+    [SerializeField] private TakeDmgEffect takeDmgEffect = new TakeDmgEffect();
+
+    private void Awake()
     {
-        takeDmgEffect = GetComponent<TakeDmgEffect>();
         playerHeal = GetComponent<PlayerHeal>();
-    }
-
-    void Start()
-    {
-        currentHeal = playerHeal.maxHeal;
-    }
-    // Update is called once per frame
-    void Update()
-    {
-        TakeDamage();
-    }
-
-    void TakeDamage()
-    {
-        if (currentHeal > playerHeal.currentHeal)
+        SpriteRenderer sprite = GetComponent<SpriteRenderer>();
+        if (takeDmgEffect != null)
         {
-            takeDmgEffect.Using();
-            currentHeal = playerHeal.currentHeal;
+            takeDmgEffect.Initialize(this, sprite);
+        }
+    }
+
+    private void OnEnable()
+    {
+        if (playerHeal != null)
+        {
+            playerHeal.OnDamageTaken += HandleDamageTaken;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (playerHeal != null)
+        {
+            playerHeal.OnDamageTaken -= HandleDamageTaken;
+        }
+
+        if (takeDmgEffect != null)
+        {
+            takeDmgEffect.ResetColor();
+        }
+    }
+
+    private void HandleDamageTaken(float damageAmount)
+    {
+        if (takeDmgEffect != null)
+        {
+            takeDmgEffect.PlayEffect();
         }
     }
 }

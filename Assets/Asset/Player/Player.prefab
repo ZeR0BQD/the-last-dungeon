@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7255465685493665525}
   - component: {fileID: 8298655248494652933}
-  m_Layer: 0
+  m_Layer: 23
   m_Name: RotatePoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -54,10 +54,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2949699546449422149}
-  - component: {fileID: 3091987449388616478}
   - component: {fileID: 5871160051623664656}
   - component: {fileID: 4461428378800754529}
-  m_Layer: 0
+  - component: {fileID: 2630876947630981617}
+  m_Layer: 23
   m_Name: AimPos
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -79,18 +79,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 7255465685493665525}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90}
---- !u!114 &3091987449388616478
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1700147604476969565}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a8491afdd4932e94c9252b3c635bf545, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!114 &5871160051623664656
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -157,6 +145,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &2630876947630981617
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1700147604476969565}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ea0971391ec30746976b79c0940d926, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  skills:
+  - {fileID: 11400000, guid: 5c58d84677188cc499e8334a701cd0c1, type: 2}
+  - {fileID: 11400000, guid: 05a4b93774ee0c04490341489da0c485, type: 2}
+  playerHeal: {fileID: 4008015189412426444}
+  aimTransform: {fileID: 2949699546449422149}
+  playerTransform: {fileID: 5720650346206151269}
 --- !u!1 &6635798323760857781
 GameObject:
   m_ObjectHideFlags: 0
@@ -173,8 +179,8 @@ GameObject:
   - component: {fileID: 4008015189412426444}
   - component: {fileID: 5962261195174687247}
   - component: {fileID: 8758775461387299919}
-  - component: {fileID: 7556882225180789894}
-  m_Layer: 0
+  - component: {fileID: 7876021704654168359}
+  m_Layer: 23
   m_Name: Player
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -344,10 +350,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af8c3edd447835f468a8309f2daa2f7a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHeal: 100
-  currentHeal: 0
-  maxMP: 100
-  currentMP: 0
+  health:
+    maxValue: 100
+    regenPerSecond: 0
+  mana:
+    maxValue: 100
+    regenPerSecond: 0
 --- !u!114 &5962261195174687247
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -373,7 +381,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2ea09a44de648684d8854d15bdef60c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &7556882225180789894
+  takeDmgEffect:
+    flashColor: {r: 1, g: 0, b: 0, a: 1}
+    flashCount: 3
+    flashInterval: 0.1
+--- !u!114 &7876021704654168359
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -382,6 +394,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 6635798323760857781}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 870fdb4dc6316634581c33347bf92894, type: 3}
+  m_Script: {fileID: 11500000, guid: 80e78bea9f6b488498421e020f18cc93, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  isActive: 1

@@ -1,53 +1,80 @@
-using System.Collections;
-using System.Collections.Generic;
+using System;
 using UnityEngine;
 
-public class PlayerHeal : MonoBehaviour
+public class PlayerHeal : MonoBehaviour, IDamageable
 {
-    HealthBar healthBar;
-    MagicPoint magicPoint;
-    public float maxHeal = 100f;
-    public float currentHeal;
-    public float maxMP = 100f;
-    public float currentMP;
-    void Awake()
-    {
-        healthBar = GameObject.Find("HealthBar").GetComponent<HealthBar>();
-        magicPoint = GameObject.Find("MagicPoint").GetComponent<MagicPoint>();
-    }
-    void Start()
-    {
-        currentHeal = maxHeal;
-        healthBar.MaxHeal(maxHeal);
-        currentMP = maxMP;
-        magicPoint.MaxMP(maxMP);
-    }
+    [SerializeField] private RegenerableStat health = new RegenerableStat();
+    [SerializeField] private RegenerableStat mana = new RegenerableStat();
 
-    void Update()
+    public Faction TargetFaction => Faction.Player;
+    public float CurrentHealth => health.Current;
+    public float MaxHealth => health.Max;
+    public bool IsAlive => health.Current > 0f;
+
+    public float CurrentMana => mana.Current;
+    public float MaxMana => mana.Max;
+
+    public event Action<float> OnDamageTaken;
+    public event Action<float> OnHealed;
+    public event Action<float, float> OnHealthChanged;
+    public event Action<float, float> OnManaChanged;
+    public event Action OnDied;
+
+    private void Awake()
     {
-        //HP
-        healthBar.UpdateHeal(currentHeal);
-
-        //MP
-        if (currentMP < 100f)
-        {
-            currentMP += Time.deltaTime;
-        }
-        magicPoint.UpdateMP(currentMP);
-
-        if ( currentHeal > 100)
-        {
-            currentHeal = 100;
-        }
+        health.OnValueChanged += (cur, max) => OnHealthChanged?.Invoke(cur, max);
+        health.OnDepleted += () => OnDied?.Invoke();
+        mana.OnValueChanged += (cur, max) => OnManaChanged?.Invoke(cur, max);
     }
 
-    void TakeDamage(float damage)
+    private void Start()
     {
-        currentHeal -= damage;
+        health.Initialize();
+        mana.Initialize();
+    }
+
+    private void Update()
+    {
+        health.Tick(Time.deltaTime);
+        mana.Tick(Time.deltaTime);
+    }
+
+    public void TakeDamage(DamageData damageData)
+    {
+        if (!IsAlive) return;
+
+        health.Decrease(damageData.Amount);
+        OnDamageTaken?.Invoke(damageData.Amount);
+    }
+
+    public void TakeDamage(float amount)
+    {
+        TakeDamage(new DamageData(amount, Faction.Enemy));
+    }
+
+    public void Heal(float amount)
+    {
+        if (!IsAlive) return;
+
+        health.Increase(amount);
+        OnHealed?.Invoke(amount);
+    }
+
+    public void UseMana(float amount)
+    {
+        mana.Decrease(amount);
     }
 
     public void UsingMP(float mp)
     {
-        currentMP -= mp;
+        UseMana(mp);
     }
+
+    public bool HasEnoughMana(float amount)
+    {
+        return mana.HasEnough(amount);
+    }
+
+    public void SetHealthRegen(float rate) => health.SetRegenRate(rate);
+    public void SetManaRegen(float rate) => mana.SetRegenRate(rate);
 }

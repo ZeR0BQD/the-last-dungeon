@@ -12,10 +12,8 @@ GameObject:
   - component: {fileID: 4186543600371656825}
   - component: {fileID: 6703081697974648311}
   - component: {fileID: 6720562863631801521}
-  - component: {fileID: 1627902886034577472}
-  - component: {fileID: -4316648999181537356}
-  - component: {fileID: 2581806749717200377}
   - component: {fileID: 8426213618863083733}
+  - component: {fileID: 7654321098765432100}
   m_Layer: 0
   m_Name: Luminous
   m_TagString: AttackFromPlayer
@@ -156,45 +154,6 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 0.24516466, y: 0.45616332}
   m_EdgeRadius: 0
---- !u!114 &1627902886034577472
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3807870939080955174}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5a6ef875349fc334d842720e90ee6571, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  CD: 10
---- !u!114 &-4316648999181537356
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3807870939080955174}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b71aed95da5ddda41aea35868965d382, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  damage: 25
---- !u!114 &2581806749717200377
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3807870939080955174}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ff02e47d037b3704b99bc906148ecce8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  MP: 25
 --- !u!82 &8426213618863083733
 AudioSource:
   m_ObjectHideFlags: 0
@@ -291,3 +250,16 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &7654321098765432100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3807870939080955174}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 504838c524e74444e8c62574aca41f87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+

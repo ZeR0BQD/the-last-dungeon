@@ -1,56 +1,80 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class Portal : MonoBehaviour
 {
-    public String nameScene;
-    SpriteRenderer sprite;
-    float timer = 0f, a = 0f, temp = 1;
-    // Start is called before the first frame update
-    void Start()
+    public string nameScene;
+    private SpriteRenderer sprite;
+    private float animTimer = 0f;
+    private float checkEnemyTimer = 0f;
+    private float alpha = 0f;
+    private float alphaDir = 1f;
+    private bool hasEnemies = true;
+
+    private void Start()
     {
         sprite = GetComponent<SpriteRenderer>();
+        CheckEnemies();
     }
 
-    // Update is called once per frame
-    void Update()
+    private void Update()
     {
-        timer += Time.deltaTime;
-        if (GameObject.FindGameObjectsWithTag("Enemy").Length > 0)
-            ChangeColorA();
+        checkEnemyTimer += Time.deltaTime;
+        if (checkEnemyTimer >= 0.5f)
+        {
+            checkEnemyTimer = 0f;
+            CheckEnemies();
+        }
+
+        if (hasEnemies)
+        {
+            UpdateGlowingEffect();
+        }
         else
-            ColorA(0f);
-    }
-
-    void ChangeColorA()
-    {
-        if (timer > 0.1f)
         {
-            if (a >= 0.3f)
-                temp = -1;
-            else if (a <= 0f)
-                temp = 1;
-            timer = 0f;
-            ColorA(a);
-            a += 0.02f * temp;
+            SetAlpha(0f);
         }
     }
 
-    void OnCollisionEnter2D(Collision2D collision2D)
+    private void CheckEnemies()
     {
-        if(collision2D.gameObject.CompareTag("Player") && GameObject.FindGameObjectsWithTag("Enemy").Length == 0)
+        GameObject[] enemies = GameObject.FindGameObjectsWithTag("Enemy");
+        hasEnemies = enemies != null && enemies.Length > 0;
+    }
+
+    private void UpdateGlowingEffect()
+    {
+        animTimer += Time.deltaTime;
+        if (animTimer > 0.1f)
         {
-            SceneManager.LoadScene(nameScene);
+            if (alpha >= 0.3f) alphaDir = -1f;
+            else if (alpha <= 0f) alphaDir = 1f;
+
+            animTimer = 0f;
+            SetAlpha(alpha);
+            alpha += 0.02f * alphaDir;
         }
     }
 
-    void ColorA(float a)
+    private void OnCollisionEnter2D(Collision2D collision2D)
     {
-        Color color = sprite.color;
-        color.a = a;
-        sprite.color = color;
+        if (collision2D.gameObject.CompareTag("Player"))
+        {
+            CheckEnemies();
+            if (!hasEnemies && !string.IsNullOrEmpty(nameScene))
+            {
+                SceneManager.LoadScene(nameScene);
+            }
+        }
+    }
+
+    private void SetAlpha(float a)
+    {
+        if (sprite != null)
+        {
+            Color color = sprite.color;
+            color.a = a;
+            sprite.color = color;
+        }
     }
 }

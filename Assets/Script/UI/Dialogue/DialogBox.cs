@@ -10,11 +10,15 @@ public class DialogBox : MonoBehaviour
     public Queue<string> sentences;
     AudioSource  audioSource;
     public AudioClip audioClip;
-    void Start()
+    private void Start()
     {
         audioSource = gameObject.AddComponent<AudioSource>();
         sentences = new Queue<string>();
-        StartDialog(FindAnyObjectByType<Dialog>().GetComponent<Dialog>());
+        Dialog dialog = Object.FindAnyObjectByType<Dialog>();
+        if (dialog != null)
+        {
+            StartDialog(dialog);
+        }
     }
 
     public void StartDialog(Dialog dialog)

@@ -1,13 +1,28 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class RotatePoint : MonoBehaviour
 {
-    Vector3 mousePos;
-    void Update()
+    private IPlayerInput playerInput;
+
+    private void Awake()
     {
-        mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        playerInput = GetComponent<IPlayerInput>();
+        if (playerInput == null)
+        {
+            playerInput = GetComponentInParent<IPlayerInput>();
+        }
+        if (playerInput == null)
+        {
+            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+            if (playerObj != null) playerInput = playerObj.GetComponent<IPlayerInput>();
+        }
+    }
+
+    private void Update()
+    {
+        if (playerInput == null) return;
+
+        Vector3 mousePos = playerInput.MouseWorldPosition;
         Vector3 aimDirection = mousePos - transform.position;
         float aimAngle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
         transform.rotation = Quaternion.Euler(0, 0, aimAngle);

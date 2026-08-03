@@ -1,43 +1,54 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class EnemyController : MonoBehaviour
 {
-    [SerializeField] public float health = 50f;
-    Patrol patrolGoblin;
-    CapsuleCollider2D goblinCollider;
-    AttackRange attackRange;
-    TakeDamage takeDamage;
-    bool chasePlayer = true;
-    void Awake()
-    {  
+    private TakeDamage takeDamage;
+    private Patrol patrolGoblin;
+    private CapsuleCollider2D goblinCollider;
+    private AttackRange attackRange;
+
+    private bool chasePlayer = true;
+
+    public float CurrentHealth => takeDamage != null ? takeDamage.CurrentHealth : 0f;
+    public bool IsAlive => takeDamage != null && takeDamage.IsAlive;
+
+    private void Awake()
+    {
         takeDamage = GetComponent<TakeDamage>();
         patrolGoblin = GetComponent<Patrol>();
         goblinCollider = GetComponent<CapsuleCollider2D>();
         attackRange = GetComponentInChildren<AttackRange>();
     }
 
-    void Start()
+    private void OnEnable()
     {
-        takeDamage.Health(health);
-    }
-    void Update()
-    {
-        health = takeDamage.health;
-        if (health <= 0)
+        if (takeDamage != null)
         {
-            patrolGoblin.enabled = false;
-            goblinCollider.enabled = false;
-            Invoke("DestroyGameObject", 3f);
+            takeDamage.OnDied += HandleEnemyDied;
         }
     }
 
-    void OnTriggerStay2D(Collider2D collider)
+    private void OnDisable()
     {
-        if (collider.gameObject.CompareTag("Player") && health > 0)
+        if (takeDamage != null)
         {
-            patrolGoblin.enabled = false;
+            takeDamage.OnDied -= HandleEnemyDied;
+        }
+    }
+
+    private void HandleEnemyDied()
+    {
+        if (patrolGoblin != null) patrolGoblin.enabled = false;
+        if (goblinCollider != null) goblinCollider.enabled = false;
+        Invoke(nameof(DestroyGameObject), 3f);
+    }
+
+    private void OnTriggerStay2D(Collider2D collider)
+    {
+        if (collider.gameObject.CompareTag("Player") && IsAlive)
+        {
+            if (patrolGoblin != null) patrolGoblin.enabled = false;
+
             if (chasePlayer)
             {
                 transform.position = Vector2.MoveTowards(transform.position, collider.transform.position, 3f * Time.deltaTime);
@@ -45,14 +56,15 @@ public class EnemyController : MonoBehaviour
         }
     }
 
-    void OnTriggerExit2D(Collider2D collider)
+    private void OnTriggerExit2D(Collider2D collider)
     {
-        if (collider.gameObject.CompareTag("Player"))
+        if (collider.gameObject.CompareTag("Player") && IsAlive)
         {
-            patrolGoblin.enabled = true;
+            if (patrolGoblin != null) patrolGoblin.enabled = true;
         }
     }
-    void DestroyGameObject()
+
+    private void DestroyGameObject()
     {
         Destroy(gameObject);
     }
@@ -64,6 +76,9 @@ public class EnemyController : MonoBehaviour
 
     public void MakeHitPlayer()
     {
-        attackRange.HitPlayer();
+        if (attackRange != null)
+        {
+            attackRange.HitPlayer();
+        }
     }
 }
