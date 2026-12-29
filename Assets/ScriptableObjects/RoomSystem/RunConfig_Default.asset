@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f29fdea8c16c9f0408c44e737c3cd4b8, type: 3}
+  m_Name: RunConfig_Default
+  m_EditorClassIdentifier: Assembly-CSharp::RunConfig
+  startRoom: {fileID: 11400000, guid: 0c3e92aa500792f4cb6010c4f6393a16, type: 2}
+  roomPool: {fileID: 11400000, guid: 34e70613e9754ac429c887b570e63b1d, type: 2}
+  combatRoomsBeforeBoss: 2
+  allowRepeatWhenExhausted: 1
+  requiredCombatTags: 0
+  requiredBossTags: 0

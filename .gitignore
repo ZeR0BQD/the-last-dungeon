@@ -70,3 +70,20 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# Modern .NET / VS solution file
+*.slnx
+
+# IDE & local editor settings
+/.vscode/
+/.idea/
+.vsconfig
+
+# Local screenshots / logs / OS files
+/[Ss]creenshots/
+*.log
+.DS_Store
+Thumbs.db
+
+# Local agent config
+/.agents/

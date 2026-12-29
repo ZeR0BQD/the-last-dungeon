@@ -1,45 +1,110 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class Portal : MonoBehaviour
 {
-    public string nameScene;
+    [Header("Runtime Info (Auto-assigned by RoomDirector)")]
+    [SerializeField] private RoomData assignedRoom;
+
     private SpriteRenderer sprite;
-    private float animTimer = 0f;
-    private float checkEnemyTimer = 0f;
-    private float alpha = 0f;
+    private IRoomDirector roomDirector;
+    private IRoomEnemyTracker enemyTracker;
+    private float animTimer;
+    private float alpha;
     private float alphaDir = 1f;
-    private bool hasEnemies = true;
+    private bool isRoomCleared;
+    private bool hasTriggeredTransition;
+
+    public RoomData AssignedRoom => assignedRoom;
+
+    private void Awake()
+    {
+        sprite = GetComponent<SpriteRenderer>();
+    }
 
     private void Start()
     {
-        sprite = GetComponent<SpriteRenderer>();
-        CheckEnemies();
-    }
+        ServiceLocator.TryGet(out roomDirector);
+        ServiceLocator.TryGet(out enemyTracker);
 
-    private void Update()
-    {
-        checkEnemyTimer += Time.deltaTime;
-        if (checkEnemyTimer >= 0.5f)
+        if (assignedRoom == null && roomDirector != null)
         {
-            checkEnemyTimer = 0f;
-            CheckEnemies();
+            assignedRoom = roomDirector.ResolveNextRoom();
         }
 
-        if (hasEnemies)
+        if (enemyTracker != null)
         {
-            UpdateGlowingEffect();
+            enemyTracker.OnAliveCountChanged += HandleAliveCountChanged;
+            enemyTracker.OnAllEnemiesDefeated += HandleAllEnemiesDefeated;
+            isRoomCleared = enemyTracker.IsRoomCleared;
         }
         else
+        {
+            Debug.LogWarning("[Portal] Khong tim thay IRoomEnemyTracker trong scene.");
+            isRoomCleared = true;
+        }
+
+        if (isRoomCleared)
         {
             SetAlpha(0f);
         }
     }
 
-    private void CheckEnemies()
+    private void OnDestroy()
     {
-        GameObject[] enemies = GameObject.FindGameObjectsWithTag("Enemy");
-        hasEnemies = enemies != null && enemies.Length > 0;
+        if (enemyTracker != null)
+        {
+            enemyTracker.OnAliveCountChanged -= HandleAliveCountChanged;
+            enemyTracker.OnAllEnemiesDefeated -= HandleAllEnemiesDefeated;
+        }
+    }
+
+    private void Update()
+    {
+        if (!isRoomCleared)
+        {
+            UpdateGlowingEffect();
+        }
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision2D)
+    {
+        if (hasTriggeredTransition || !collision2D.gameObject.CompareTag("Player")) return;
+
+        if (!isRoomCleared) return;
+
+        if (roomDirector == null)
+        {
+            ServiceLocator.TryGet(out roomDirector);
+        }
+
+        if (assignedRoom == null && roomDirector != null)
+        {
+            assignedRoom = roomDirector.ResolveNextRoom();
+        }
+
+        if (roomDirector != null && assignedRoom != null)
+        {
+            hasTriggeredTransition = true;
+            roomDirector.TransitionTo(assignedRoom);
+        }
+        else
+        {
+            Debug.LogWarning("[Portal] Chua co RoomDirector hoac RoomData dich de chuyen phong.");
+        }
+    }
+
+    private void HandleAliveCountChanged(int aliveCount)
+    {
+        if (aliveCount > 0)
+        {
+            isRoomCleared = false;
+        }
+    }
+
+    private void HandleAllEnemiesDefeated()
+    {
+        isRoomCleared = true;
+        SetAlpha(0f);
     }
 
     private void UpdateGlowingEffect()
@@ -53,18 +118,6 @@ public class Portal : MonoBehaviour
             animTimer = 0f;
             SetAlpha(alpha);
             alpha += 0.02f * alphaDir;
-        }
-    }
-
-    private void OnCollisionEnter2D(Collision2D collision2D)
-    {
-        if (collision2D.gameObject.CompareTag("Player"))
-        {
-            CheckEnemies();
-            if (!hasEnemies && !string.IsNullOrEmpty(nameScene))
-            {
-                SceneManager.LoadScene(nameScene);
-            }
         }
     }
 

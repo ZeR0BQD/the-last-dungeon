@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90b03b5306f5360438ab86b35bab72c2, type: 3}
+  m_Name: RoomData_StartRoomGoblin
+  m_EditorClassIdentifier: Assembly-CSharp::RoomData
+  sceneAsset: {fileID: 102900000, guid: e14ea0d5c8435b842933f4ec437a4b51, type: 3}
+  sceneName: StartRoomGoblin
+  roomType: 0
+  tags: 1
+  minDepth: 0
+  maxDepth: 99
+  weight: 10
+  allowRepeat: 0

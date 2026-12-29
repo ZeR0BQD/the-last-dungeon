@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98a07a06dda7173409cd45084addc83c, type: 3}
+  m_Name: Encounter_GoblinRoom
+  m_EditorClassIdentifier: Assembly-CSharp::RoomEncounterData
+  specificMarkerTile: {fileID: 11400000, guid: a87270e3234dd7646a5d48fd1864173d, type: 2}
+  maxEnemies: 3
+  enemyTypes:
+  - enemyPrefab: {fileID: 1221332228337301139, guid: 0a18667e08204df448f59f6462a5952e, type: 3}
+    weight: 1
+    targetSpawnType: 1

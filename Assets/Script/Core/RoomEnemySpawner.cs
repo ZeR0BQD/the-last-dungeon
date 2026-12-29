@@ -1,27 +1,19 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
 public class RoomEnemySpawner : MonoBehaviour
 {
-    [Serializable]
-    public class EnemySpawnEntry
-    {
-        public GameObject enemyPrefab;
-        [Range(1, 100)] public int weight = 10;
-        public SpawnMarkerTile.SpawnType targetSpawnType = SpawnMarkerTile.SpawnType.AnyEnemy;
-    }
-
     [Header("Tilemap Reference")]
     [SerializeField] private Tilemap spawnTilemap;
-    [SerializeField] private TileBase specificMarkerTile;
     [SerializeField] private bool autoHideMarkerTilemap = true;
 
-    [Header("Spawn Settings")]
-    [SerializeField] private List<EnemySpawnEntry> enemyTypes = new List<EnemySpawnEntry>();
-    [SerializeField] private int maxEnemies = 5;
+    [Header("Encounter Config (ScriptableObject)")]
+    [SerializeField] private RoomEncounterData encounterData;
+
+    [Header("Spawn Lifecycle")]
     [SerializeField] private bool spawnOnStart = true;
+    [SerializeField] private bool registerAsPendingUntilSpawn = true;
     [SerializeField] private Transform enemiesParent;
 
     private readonly List<Vector3Int> cachedSpawnPositions = new List<Vector3Int>();
@@ -29,7 +21,12 @@ public class RoomEnemySpawner : MonoBehaviour
     private readonly List<Vector3Int> availablePositions = new List<Vector3Int>();
     private readonly List<EnemySpawnEntry> validEntries = new List<EnemySpawnEntry>();
 
+    private IRoomEnemyTracker enemyTracker;
+    private bool isPendingRegistered;
+
     public IReadOnlyList<GameObject> SpawnedEnemies => spawnedEnemies;
+    public RoomEncounterData EncounterData => encounterData;
+    public Tilemap SpawnTilemap => spawnTilemap;
 
     private void Awake()
     {
@@ -43,14 +40,36 @@ public class RoomEnemySpawner : MonoBehaviour
         }
 
         ScanSpawnPositions();
+        TryRegisterPending();
     }
 
     private void Start()
     {
+        if (enemyTracker == null)
+        {
+            TryRegisterPending();
+        }
+
         if (spawnOnStart)
         {
             SpawnEnemies();
         }
+    }
+
+    private void OnDestroy()
+    {
+        CompletePendingIfNeeded();
+    }
+
+    public void SetEncounter(RoomEncounterData data)
+    {
+        encounterData = data;
+    }
+
+    public void SetSpawnTilemap(Tilemap tilemap)
+    {
+        spawnTilemap = tilemap;
+        ScanSpawnPositions();
     }
 
     public void ScanSpawnPositions()
@@ -58,6 +77,7 @@ public class RoomEnemySpawner : MonoBehaviour
         cachedSpawnPositions.Clear();
         if (spawnTilemap == null) return;
 
+        TileBase specificMarker = encounterData != null ? encounterData.SpecificMarkerTile : null;
         BoundsInt bounds = spawnTilemap.cellBounds;
 
         for (int x = bounds.xMin; x < bounds.xMax; x++)
@@ -65,13 +85,12 @@ public class RoomEnemySpawner : MonoBehaviour
             for (int y = bounds.yMin; y < bounds.yMax; y++)
             {
                 Vector3Int pos = new Vector3Int(x, y, 0);
-                if (spawnTilemap.HasTile(pos))
+                if (!spawnTilemap.HasTile(pos)) continue;
+
+                TileBase tile = spawnTilemap.GetTile(pos);
+                if (specificMarker == null || tile == specificMarker)
                 {
-                    TileBase tile = spawnTilemap.GetTile(pos);
-                    if (specificMarkerTile == null || tile == specificMarkerTile)
-                    {
-                        cachedSpawnPositions.Add(pos);
-                    }
+                    cachedSpawnPositions.Add(pos);
                 }
             }
         }
@@ -82,16 +101,29 @@ public class RoomEnemySpawner : MonoBehaviour
         if (cachedSpawnPositions.Count == 0)
         {
             ScanSpawnPositions();
-            if (cachedSpawnPositions.Count == 0) return;
+            if (cachedSpawnPositions.Count == 0)
+            {
+                CompletePendingIfNeeded();
+                return;
+            }
         }
 
-        if (enemyTypes == null || enemyTypes.Count == 0) return;
+        if (encounterData == null || !encounterData.HasEnemies)
+        {
+            CompletePendingIfNeeded();
+            return;
+        }
+
+        if (enemyTracker == null)
+        {
+            ServiceLocator.TryGet(out enemyTracker);
+        }
 
         availablePositions.Clear();
         availablePositions.AddRange(cachedSpawnPositions);
         ShuffleList(availablePositions);
 
-        int spawnCount = Mathf.Min(maxEnemies, availablePositions.Count);
+        int spawnCount = Mathf.Min(encounterData.MaxEnemies, availablePositions.Count);
 
         for (int i = 0; i < spawnCount; i++)
         {
@@ -106,58 +138,82 @@ public class RoomEnemySpawner : MonoBehaviour
             }
 
             GameObject selectedPrefab = PickEnemyPrefab(currentTileType);
-            if (selectedPrefab != null)
+            if (selectedPrefab == null) continue;
+
+            GameObject enemyInstance = Instantiate(selectedPrefab, worldPos, Quaternion.identity, enemiesParent);
+            if (!enemyInstance.CompareTag("Enemy"))
             {
-                GameObject enemyInstance = Instantiate(selectedPrefab, worldPos, Quaternion.identity, enemiesParent);
-                if (!enemyInstance.CompareTag("Enemy"))
-                {
-                    enemyInstance.tag = "Enemy";
-                }
-                spawnedEnemies.Add(enemyInstance);
+                enemyInstance.tag = "Enemy";
             }
+
+            spawnedEnemies.Add(enemyInstance);
+            enemyTracker?.RegisterEnemy(enemyInstance);
         }
+
+        CompletePendingIfNeeded();
+    }
+
+    private void TryRegisterPending()
+    {
+        if (isPendingRegistered || !registerAsPendingUntilSpawn) return;
+        if (encounterData == null || !encounterData.HasEnemies || cachedSpawnPositions.Count == 0) return;
+
+        if (ServiceLocator.TryGet(out enemyTracker))
+        {
+            enemyTracker.RegisterPendingSpawner();
+            isPendingRegistered = true;
+        }
+    }
+
+    private void CompletePendingIfNeeded()
+    {
+        if (!isPendingRegistered) return;
+        isPendingRegistered = false;
+        enemyTracker?.MarkSpawnerCompleted();
     }
 
     private GameObject PickEnemyPrefab(SpawnMarkerTile.SpawnType tileType)
     {
         validEntries.Clear();
+        IReadOnlyList<EnemySpawnEntry> entries = encounterData.EnemyTypes;
         int totalWeight = 0;
 
-        foreach (EnemySpawnEntry entry in enemyTypes)
+        for (int i = 0; i < entries.Count; i++)
         {
-            if (entry.enemyPrefab == null || entry.weight <= 0) continue;
+            EnemySpawnEntry entry = entries[i];
+            if (entry == null || entry.EnemyPrefab == null || entry.Weight <= 0) continue;
 
-            if (tileType == SpawnMarkerTile.SpawnType.AnyEnemy || 
-                entry.targetSpawnType == SpawnMarkerTile.SpawnType.AnyEnemy || 
-                entry.targetSpawnType == tileType)
+            if (tileType == SpawnMarkerTile.SpawnType.AnyEnemy ||
+                entry.TargetSpawnType == SpawnMarkerTile.SpawnType.AnyEnemy ||
+                entry.TargetSpawnType == tileType)
             {
                 validEntries.Add(entry);
-                totalWeight += entry.weight;
+                totalWeight += entry.Weight;
             }
         }
 
         if (validEntries.Count == 0 || totalWeight == 0) return null;
 
-        int randomWeight = UnityEngine.Random.Range(0, totalWeight);
+        int randomWeight = Random.Range(0, totalWeight);
         int currentSum = 0;
 
-        foreach (EnemySpawnEntry entry in validEntries)
+        for (int i = 0; i < validEntries.Count; i++)
         {
-            currentSum += entry.weight;
+            currentSum += validEntries[i].Weight;
             if (randomWeight < currentSum)
             {
-                return entry.enemyPrefab;
+                return validEntries[i].EnemyPrefab;
             }
         }
 
-        return validEntries[0].enemyPrefab;
+        return validEntries[0].EnemyPrefab;
     }
 
     private void ShuffleList<T>(List<T> list)
     {
         for (int i = list.Count - 1; i > 0; i--)
         {
-            int randomIndex = UnityEngine.Random.Range(0, i + 1);
+            int randomIndex = Random.Range(0, i + 1);
             T temp = list[i];
             list[i] = list[randomIndex];
             list[randomIndex] = temp;

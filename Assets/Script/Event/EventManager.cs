@@ -4,14 +4,24 @@ using UnityEngine.SceneManagement;
 public class EventManager : MonoBehaviour
 {
     private PlayerHeal playerHeal;
+    private IRoomDirector roomDirector;
+    private IRoomEnemyTracker enemyTracker;
+    private GameObject cachedUI;
+    private GameObject pausePrefab;
+    private GameObject endGamePrefab;
+    private GameObject pauseInstance;
 
-    private bool isGameOver = false;
-    private bool isLastScene;
+    private bool isGameOver;
+    private bool isBossRoom;
 
     private void Awake()
     {
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         if (playerObj != null) playerHeal = playerObj.GetComponent<PlayerHeal>();
+
+        cachedUI = GameObject.Find("UI");
+        pausePrefab = Resources.Load<GameObject>("Prefab/Event/PauseGame");
+        endGamePrefab = Resources.Load<GameObject>("Prefab/Event/EndGame");
     }
 
     private void OnEnable()
@@ -28,31 +38,47 @@ public class EventManager : MonoBehaviour
         {
             playerHeal.OnDied -= TriggerGameOver;
         }
+
+        if (enemyTracker != null)
+        {
+            enemyTracker.OnAllEnemiesDefeated -= HandleAllEnemiesDefeated;
+        }
     }
 
     private void Start()
     {
-        isLastScene = CheckCountScene();
+        ServiceLocator.TryGet(out roomDirector);
+        ServiceLocator.TryGet(out enemyTracker);
+
+        isBossRoom = roomDirector != null && roomDirector.IsBossRoom;
+
+        if (enemyTracker != null)
+        {
+            enemyTracker.OnAllEnemiesDefeated += HandleAllEnemiesDefeated;
+            if (isBossRoom && enemyTracker.IsRoomCleared)
+            {
+                TriggerGameOver();
+            }
+        }
     }
 
     private void Update()
     {
-        if (!isGameOver && isLastScene && GameObject.FindGameObjectWithTag("Enemy") == null)
-        {
-            TriggerGameOver();
-        }
-
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            if (GameObject.Find("PauseGame(Clone)") == null)
+            if (pauseInstance == null && pausePrefab != null && cachedUI != null)
             {
-                GameObject uiObj = GameObject.Find("UI");
-                GameObject pausePrefab = Resources.Load<GameObject>("Prefab/Event/PauseGame");
-                if (pausePrefab != null && uiObj != null)
-                {
-                    Instantiate(pausePrefab).transform.SetParent(uiObj.transform, false);
-                }
+                pauseInstance = Instantiate(pausePrefab);
+                pauseInstance.transform.SetParent(cachedUI.transform, false);
             }
+        }
+    }
+
+    private void HandleAllEnemiesDefeated()
+    {
+        if (!isGameOver && isBossRoom)
+        {
+            TriggerGameOver();
         }
     }
 
@@ -61,31 +87,39 @@ public class EventManager : MonoBehaviour
         if (isGameOver) return;
         isGameOver = true;
 
-        GameObject uiObj = GameObject.Find("UI");
-        GameObject endGamePrefab = Resources.Load<GameObject>("Prefab/Event/EndGame");
-        if (endGamePrefab != null && uiObj != null)
+        if (endGamePrefab != null && cachedUI != null)
         {
-            Instantiate(endGamePrefab).transform.SetParent(uiObj.transform, false);
+            Instantiate(endGamePrefab).transform.SetParent(cachedUI.transform, false);
         }
-    }
-
-    private bool CheckCountScene()
-    {
-        int currentCount = SceneManager.GetActiveScene().buildIndex;
-        int lastCount = SceneManager.sceneCountInBuildSettings - 1;
-        return lastCount == currentCount;
     }
 
     public void Quit()
     {
+        Time.timeScale = 1.0f;
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
         Application.Quit();
-        Debug.Log("Quit");
+#endif
     }
 
     public void Replay()
     {
         Time.timeScale = 1.0f;
-        SceneManager.LoadScene(0);
+
+        if (roomDirector == null)
+        {
+            ServiceLocator.TryGet(out roomDirector);
+        }
+
+        if (roomDirector != null)
+        {
+            roomDirector.RestartRun();
+        }
+        else
+        {
+            SceneManager.LoadScene(0);
+        }
     }
 
     public void Pause()
@@ -96,10 +130,15 @@ public class EventManager : MonoBehaviour
     public void UnPause()
     {
         Time.timeScale = 1f;
-        GameObject pauseClone = GameObject.Find("PauseGame(Clone)");
-        if (pauseClone != null)
+        if (pauseInstance == null)
         {
-            Destroy(pauseClone);
+            pauseInstance = GameObject.Find("PauseGame(Clone)");
+        }
+
+        if (pauseInstance != null)
+        {
+            Destroy(pauseInstance);
+            pauseInstance = null;
         }
     }
 }

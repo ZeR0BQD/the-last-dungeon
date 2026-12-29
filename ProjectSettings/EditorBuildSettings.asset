@@ -8,13 +8,13 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/StartRoomGoblin.unity
     guid: e14ea0d5c8435b842933f4ec437a4b51
-  - enabled: 0
+  - enabled: 1
     path: Assets/Scenes/RoomGoblin1.unity
-    guid: 2280793353178eb40a5d35f8c65c1dbd
+    guid: 7dd8f2c21c50f0440a1ce8234d13c1d1
   - enabled: 1
     path: Assets/Scenes/RoomGoblin2.unity
     guid: b664d9faeca88274fab4a5a33fa71e98
-  - enabled: 0
+  - enabled: 1
     path: Assets/Scenes/BossRoomGoblin.unity
-    guid: 2cda990e2423bbf4892e6590ba056729
+    guid: 2cc63de124219df4399a13b0a8bdd65f
   m_configObjects: {}
